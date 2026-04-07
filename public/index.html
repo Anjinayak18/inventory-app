@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Inventory Search</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 700px;
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    input, select {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 5px rgba(102,126,234,0.5);
+    }
+
+    .full {
+      grid-column: span 2;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.03);
+    }
+
+    #results {
+      margin-top: 20px;
+    }
+
+    .card {
+      padding: 12px;
+      border-radius: 10px;
+      background: #f9f9f9;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .price {
+      font-weight: bold;
+      color: #667eea;
+    }
+
+    .empty {
+      text-align: center;
+      color: gray;
+      margin-top: 20px;
+    }
+
+    .loader {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 14px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>🔍 Inventory Search</h2>
+
+  <div class="grid">
+    <input id="q" class="full" placeholder="Search product..." />
+
+    <select id="category">
+      <option value="">All Categories</option>
+      <option>Electronics</option>
+      <option>Furniture</option>
+      <option>Stationery</option>
+    </select>
+
+    <input id="minPrice" type="number" placeholder="Min Price" />
+    <input id="maxPrice" type="number" placeholder="Max Price" />
+
+    <button class="full" onclick="search()">Search</button>
+  </div>
+
+  <div class="loader" id="loader"></div>
+  <div id="results"></div>
+</div>
+
+<script>
+async function search() {
+  const q = document.getElementById("q").value;
+  const category = document.getElementById("category").value;
+  const minPrice = document.getElementById("minPrice").value;
+  const maxPrice = document.getElementById("maxPrice").value;
+
+  const loader = document.getElementById("loader");
+  loader.innerText = "Loading...";
+
+  let url = "/search?";
+  if (q) url += `q=${q}&`;
+  if (category) url += `category=${category}&`;
+  if (minPrice) url += `minPrice=${minPrice}&`;
+  if (maxPrice) url += `maxPrice=${maxPrice}&`;
+
+  const res = await fetch(url);
+  const data = await res.json();
+
+  loader.innerText = "";
+
+  const results = document.getElementById("results");
+  results.innerHTML = "";
+
+  if (data.length === 0) {
+    results.innerHTML = "<div class='empty'>No results found</div>";
+    return;
+  }
+
+  data.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "card";
+
+    div.innerHTML = `
+      <span>${item.product_name}</span>
+      <span class="price">₹${item.price}</span>
+    `;
+
+    results.appendChild(div);
+  });
+}
+</script>
+
+</body>
+</html>
